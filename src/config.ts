@@ -67,7 +67,20 @@ export const TRIGGER_PATTERN = new RegExp(
   'i',
 );
 
+// When true, all groups respond to every message (no @mention required)
+export const DISABLE_TRIGGERS = process.env.DISABLE_TRIGGERS === 'true';
+
 // Timezone for scheduled tasks (cron expressions, etc.)
 // Uses system timezone by default
 export const TIMEZONE =
   process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+const poolEnv = readEnvFile(['TELEGRAM_BOT_POOL']);
+export const TELEGRAM_BOT_POOL = (
+  process.env.TELEGRAM_BOT_POOL ||
+  poolEnv.TELEGRAM_BOT_POOL ||
+  ''
+)
+  .split(',')
+  .map((t) => t.trim())
+  .filter(Boolean);

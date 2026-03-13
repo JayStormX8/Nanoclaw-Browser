@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NanoClaw Automation</title>
+  <link rel="stylesheet" href="styles/sidepanel.css">
+</head>
+<body>
+  <div class="panel">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title">
+        <span class="logo">NC</span>
+        <h1>NanoClaw</h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-settings" class="icon-btn" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="command">Command</button>
+      <button class="tab" data-tab="actions">Actions</button>
+      <button class="tab" data-tab="snapshot">Snapshot</button>
+      <button class="tab" data-tab="log">Log</button>
+    </nav>
+
+    <!-- Command Tab -->
+    <section class="tab-content active" id="tab-command">
+      <div class="command-input-area">
+        <textarea id="command-input" placeholder="Type a command or describe what you want to do...&#10;&#10;Examples:&#10;  navigate https://example.com&#10;  click @e1&#10;  fill @e3 &quot;hello world&quot;&#10;  snapshot&#10;  scroll down&#10;  wait 2000" rows="4"></textarea>
+        <div class="command-actions">
+          <button id="btn-execute" class="btn btn-primary">Run</button>
+          <button id="btn-snapshot-quick" class="btn btn-secondary">Snapshot</button>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="quick-grid">
+          <button class="quick-btn" data-cmd="navigate-back" title="Back">←</button>
+          <button class="quick-btn" data-cmd="navigate-forward" title="Forward">→</button>
+          <button class="quick-btn" data-cmd="reload" title="Reload">↻</button>
+          <button class="quick-btn" data-cmd="scroll-up" title="Scroll Up">↑</button>
+          <button class="quick-btn" data-cmd="scroll-down" title="Scroll Down">↓</button>
+          <button class="quick-btn" data-cmd="screenshot" title="Screenshot">📸</button>
+          <button class="quick-btn" data-cmd="inspect" title="Inspect">🔍</button>
+          <button class="quick-btn" data-cmd="scroll-top" title="Top">⤒</button>
+        </div>
+      </div>
+
+      <div id="command-result" class="result-area hidden">
+        <div class="result-header">
+          <span>Result</span>
+          <button class="icon-btn small" id="btn-clear-result">✕</button>
+        </div>
+        <pre id="command-result-content"></pre>
+      </div>
+    </section>
+
+    <!-- Actions Tab (Multi-step automation) -->
+    <section class="tab-content" id="tab-actions">
+      <div class="actions-builder">
+        <h3>Action Sequence</h3>
+        <p class="hint">Build a sequence of actions to execute in order.</p>
+
+        <div id="action-list" class="action-list"></div>
+
+        <div class="add-action">
+          <select id="action-type">
+            <option value="">Add action...</option>
+            <option value="navigate">Navigate to URL</option>
+            <option value="click">Click element</option>
+            <option value="fill">Fill input</option>
+            <option value="type">Type text</option>
+            <option value="press">Press key</option>
+            <option value="select">Select option</option>
+            <option value="scroll">Scroll</option>
+            <option value="wait">Wait</option>
+            <option value="snapshot">Take snapshot</option>
+            <option value="screenshot">Take screenshot</option>
+            <option value="eval">Run JavaScript</option>
+          </select>
+        </div>
+
+        <div id="action-params" class="action-params hidden"></div>
+
+        <div class="action-controls">
+          <button id="btn-add-action" class="btn btn-secondary" disabled>Add</button>
+          <button id="btn-run-sequence" class="btn btn-primary" disabled>Run All</button>
+          <button id="btn-clear-actions" class="btn btn-danger">Clear</button>
+        </div>
+      </div>
+
+      <div id="sequence-result" class="result-area hidden">
+        <div class="result-header">
+          <span>Sequence Results</span>
+          <button class="icon-btn small" id="btn-clear-seq-result">✕</button>
+        </div>
+        <pre id="sequence-result-content"></pre>
+      </div>
+    </section>
+
+    <!-- Snapshot Tab -->
+    <section class="tab-content" id="tab-snapshot">
+      <div class="snapshot-controls">
+        <div class="snapshot-options">
+          <label><input type="checkbox" id="snap-interactive" checked> Interactive only</label>
+          <label><input type="checkbox" id="snap-compact"> Compact mode</label>
+        </div>
+        <div class="snapshot-selector">
+          <input type="text" id="snap-selector" placeholder="CSS selector (optional)">
+        </div>
+        <button id="btn-take-snapshot" class="btn btn-primary full-width">Take Snapshot</button>
+      </div>
+
+      <div id="snapshot-result" class="snapshot-content">
+        <p class="hint">Click "Take Snapshot" to capture the current page structure with interactive element references.</p>
+      </div>
+
+      <div id="inspect-result" class="inspect-panel hidden">
+        <div class="result-header">
+          <span>Inspected Element</span>
+          <button class="icon-btn small" id="btn-close-inspect">✕</button>
+        </div>
+        <pre id="inspect-result-content"></pre>
+      </div>
+    </section>
+
+    <!-- Log Tab -->
+    <section class="tab-content" id="tab-log">
+      <div class="log-header">
+        <h3>Action Log</h3>
+        <button id="btn-clear-log" class="btn btn-secondary small">Clear</button>
+      </div>
+      <div id="action-log" class="log-entries">
+        <p class="hint">Actions will appear here as they execute.</p>
+      </div>
+    </section>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button class="icon-btn" id="btn-close-settings">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting">
+            <label>
+              <input type="checkbox" id="set-human-delay" checked>
+              Human-like delays between actions
+            </label>
+          </div>
+          <div class="setting">
+            <label>Min delay (ms)</label>
+            <input type="number" id="set-min-delay" value="50" min="0" max="2000">
+          </div>
+          <div class="setting">
+            <label>Max delay (ms)</label>
+            <input type="number" id="set-max-delay" value="200" min="0" max="5000">
+          </div>
+          <div class="setting">
+            <label>
+              <input type="checkbox" id="set-highlight">
+              Highlight elements on interaction
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-save-settings" class="btn btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

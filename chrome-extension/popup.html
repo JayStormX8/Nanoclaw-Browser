@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NanoClaw</title>
+  <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body>
+  <div class="popup">
+    <header class="popup-header">
+      <span class="logo">NC</span>
+      <h1>NanoClaw</h1>
+      <span class="version">v1.0</span>
+    </header>
+
+    <div class="popup-body">
+      <!-- Quick Command -->
+      <div class="quick-command">
+        <input type="text" id="quick-input" placeholder="Type command... (e.g. click @e1)" autofocus>
+        <button id="btn-quick-run" class="btn btn-primary btn-sm">Run</button>
+      </div>
+
+      <!-- Page Info -->
+      <div id="page-info" class="info-card">
+        <div class="info-row">
+          <span class="info-label">Page</span>
+          <span id="info-title" class="info-value">Loading...</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">URL</span>
+          <span id="info-url" class="info-value">—</span>
+        </div>
+      </div>
+
+      <!-- Main Actions -->
+      <div class="action-grid">
+        <button class="action-btn" id="btn-snapshot" title="Take page snapshot">
+          <span class="action-icon">📋</span>
+          <span>Snapshot</span>
+        </button>
+        <button class="action-btn" id="btn-screenshot" title="Capture screenshot">
+          <span class="action-icon">📸</span>
+          <span>Screenshot</span>
+        </button>
+        <button class="action-btn" id="btn-inspect" title="Inspect element">
+          <span class="action-icon">🔍</span>
+          <span>Inspect</span>
+        </button>
+        <button class="action-btn" id="btn-sidepanel" title="Open side panel">
+          <span class="action-icon">📐</span>
+          <span>Panel</span>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <div class="nav-bar">
+        <button class="nav-btn" id="btn-back" title="Back">←</button>
+        <button class="nav-btn" id="btn-forward" title="Forward">→</button>
+        <button class="nav-btn" id="btn-reload" title="Reload">↻</button>
+        <button class="nav-btn" id="btn-scroll-top" title="Scroll to top">⤒</button>
+        <button class="nav-btn" id="btn-scroll-bottom" title="Scroll to bottom">⤓</button>
+      </div>
+
+      <!-- Status -->
+      <div id="status-bar" class="status-bar hidden">
+        <span id="status-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

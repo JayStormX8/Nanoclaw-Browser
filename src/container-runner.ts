@@ -41,12 +41,15 @@ export interface ContainerInput {
   isMain: boolean;
   isScheduledTask?: boolean;
   assistantName?: string;
+  compactSeed?: string; // 机制一：上次压缩摘要，用于新 session 启动时注入初始 context
 }
 
 export interface ContainerOutput {
   status: 'success' | 'error';
   result: string | null;
   newSessionId?: string;
+  compacted?: boolean; // 本轮已生成 compact summary，宿主应清除 session
+  compactStats?: { transcriptBytes: number; seedBytes: number };
   error?: string;
 }
 
@@ -190,12 +193,28 @@ function buildVolumeMounts(
     group.folder,
     'agent-runner-src',
   );
-  if (!fs.existsSync(groupAgentRunnerDir) && fs.existsSync(agentRunnerSrc)) {
-    fs.cpSync(agentRunnerSrc, groupAgentRunnerDir, { recursive: true });
+  // Always sync from source so container picks up the latest agent-runner code.
+  // Per-group copy allows agents to customize their own runner without affecting others.
+  if (fs.existsSync(agentRunnerSrc)) {
+    fs.mkdirSync(groupAgentRunnerDir, { recursive: true });
+    fs.cpSync(agentRunnerSrc, groupAgentRunnerDir, {
+      recursive: true,
+      force: true,
+      filter: (src) => !src.endsWith('.test.ts'),
+    });
   }
   mounts.push({
     hostPath: groupAgentRunnerDir,
     containerPath: '/app/src',
+    readonly: false,
+  });
+
+  // Shared data directory: usage stats, token-opt state (readable/writable by all containers)
+  const sharedDataDir = path.join(DATA_DIR, 'shared');
+  fs.mkdirSync(sharedDataDir, { recursive: true });
+  mounts.push({
+    hostPath: sharedDataDir,
+    containerPath: '/workspace/shared',
     readonly: false,
   });
 
